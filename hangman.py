@@ -1,76 +1,184 @@
 import random
 
-# List of words
-words = [
-    "python",
-    "computer",
-    "developer",
-    "github",
-    "programming",
-    "keyboard",
-    "monitor",
-    "internet",
-    "software",
-    "database"
+HANGMAN_PICS = [
+    """
+     +---+
+         |
+         |
+         |
+        ===
+    """,
+    """
+     +---+
+     O   |
+         |
+         |
+        ===
+    """,
+    """
+     +---+
+     O   |
+     |   |
+         |
+        ===
+    """,
+    """
+     +---+
+     O   |
+    /|   |
+         |
+        ===
+    """,
+    """
+     +---+
+     O   |
+    /|\\  |
+         |
+        ===
+    """,
+    """
+     +---+
+     O   |
+    /|\\  |
+    /    |
+        ===
+    """,
+    """
+     +---+
+     O   |
+    /|\\  |
+    / \\  |
+        ===
+    """
 ]
 
-# Select random word
-word = random.choice(words)
+WORDS = {
+    "Programming": [
+        "python", "github", "developer", "software",
+        "computer", "database", "keyboard", "monitor"
+    ],
+    "Animals": [
+        "elephant", "tiger", "lion", "monkey",
+        "giraffe", "zebra", "rabbit", "dolphin"
+    ],
+    "Countries": [
+        "india", "canada", "japan", "brazil",
+        "germany", "france", "australia", "nepal"
+    ]
+}
 
-# Store guessed letters
-guessed_letters = []
 
-# Number of attempts
-attempts = 6
+def choose_category():
+    print("\n📂 Select Category")
+    categories = list(WORDS.keys())
 
-print("=" * 40)
-print("🎮 WELCOME TO HANGMAN GAME 🎮")
-print("=" * 40)
+    for i, category in enumerate(categories, start=1):
+        print(f"{i}. {category}")
 
-while attempts > 0:
+    while True:
+        choice = input("Enter choice: ")
 
-    display_word = ""
+        if choice.isdigit() and 1 <= int(choice) <= len(categories):
+            return categories[int(choice) - 1]
 
-    # Show guessed letters and hide others
-    for letter in word:
-        if letter in guessed_letters:
-            display_word += letter + " "
+        print("❌ Invalid choice. Try again.")
+
+
+def choose_difficulty():
+    print("\n🎯 Select Difficulty")
+    print("1. Easy (8 lives)")
+    print("2. Medium (6 lives)")
+    print("3. Hard (4 lives)")
+
+    while True:
+        choice = input("Enter choice: ")
+
+        if choice == "1":
+            return 8
+        elif choice == "2":
+            return 6
+        elif choice == "3":
+            return 4
+
+        print("❌ Invalid choice.")
+
+
+def play_game():
+    score = 0
+
+    category = choose_category()
+    word = random.choice(WORDS[category])
+
+    lives = choose_difficulty()
+
+    guessed_letters = []
+
+    print("\n" + "=" * 50)
+    print("🎮 HANGMAN GAME STARTED")
+    print("=" * 50)
+    print(f"📂 Category: {category}")
+
+    while lives > 0:
+
+        print(HANGMAN_PICS[6 - min(lives, 6)])
+
+        display_word = ""
+
+        for letter in word:
+            if letter in guessed_letters:
+                display_word += letter + " "
+            else:
+                display_word += "_ "
+
+        print("\nWord:", display_word)
+
+        if "_" not in display_word:
+            score += 10
+            print("\n🎉 Congratulations!")
+            print("🏆 You guessed the word:", word)
+            print("⭐ Score:", score)
+            return
+
+        guess = input("\nEnter a letter: ").lower()
+
+        if len(guess) != 1 or not guess.isalpha():
+            print("⚠ Enter only one alphabet.")
+            continue
+
+        if guess in guessed_letters:
+            print("⚠ Letter already guessed.")
+            continue
+
+        guessed_letters.append(guess)
+
+        if guess in word:
+            print("✅ Correct Guess!")
         else:
-            display_word += "_ "
+            lives -= 1
+            print("❌ Wrong Guess!")
+            print("❤️ Lives Left:", lives)
 
-    print("\nWord:", display_word)
+    print(HANGMAN_PICS[6])
 
-    # Check win condition
-    if "_" not in display_word:
-        print("\n🎉 Congratulations! You guessed the word!")
-        break
-
-    # User input
-    guess = input("Enter a letter: ").lower()
-
-    # Validate input
-    if len(guess) != 1 or not guess.isalpha():
-        print("⚠ Please enter a single letter.")
-        continue
-
-    # Check duplicate guesses
-    if guess in guessed_letters:
-        print("⚠ You already guessed that letter.")
-        continue
-
-    guessed_letters.append(guess)
-
-    # Wrong guess
-    if guess not in word:
-        attempts -= 1
-        print("❌ Wrong Guess!")
-        print("❤️ Lives Left:", attempts)
-    else:
-        print("✅ Correct Guess!")
-
-# Game over
-if attempts == 0:
-    print("\n💀 Game Over!")
+    print("\n💀 GAME OVER!")
     print("The word was:", word)
+    print("⭐ Score:", score)
 
-print("\nThanks for playing! 🎮")
+
+def main():
+    print("=" * 50)
+    print("🎮 WELCOME TO HANGMAN GAME 🎮")
+    print("=" * 50)
+
+    while True:
+        play_game()
+
+        choice = input("\n🔄 Play Again? (y/n): ").lower()
+
+        if choice != "y":
+            print("\n👋 Thanks for playing!")
+            break
+
+
+if __name__ == "__main__":
+    main()
